@@ -80,7 +80,7 @@ model Favorite {
   userId   String
   recipeId String
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([userId, recipeId])
 }
@@ -107,5 +107,5 @@ model MealItem {
   recipeId   String
   mealType   String   // MealType enum: BREAKFAST | LUNCH | DINNER | SNACK
   mealPlan   MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
-  recipe     Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipe     Recipe   @relation(fields: [recipeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
