@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Outfit', 'Inter', system-ui, sans-serif;
+  --color-cream-bg: #faf8f5;
+  --color-cream-card: #ffffff;
+  --color-amber-brand: #d97706; /* amber-600 */
+  --color-amber-brand-dark: #b45309; /* amber-700 */
+  --color-amber-brand-light: #fef3c7; /* amber-100 */
+  --color-border-warm: #e8e2d2;
+}
+
+body {
+  background-color: var(--color-cream-bg);
+  color: #292524; /* stone-800 */
+  font-family: var(--font-sans);
+}
+
+/* Custom minimal border focus state */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-amber-brand);
+  box-shadow: 0 0 0 1px var(--color-amber-brand);
+}

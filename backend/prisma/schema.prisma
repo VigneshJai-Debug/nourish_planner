@@ -1,0 +1,111 @@
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note: SQLite does not support native enums.
+// Enum values are enforced via Zod validation in controllers:
+//   DietaryPreference: NONE | VEGETARIAN | VEGAN | KETO | HIGH_PROTEIN | GLUTEN_FREE
+//   Difficulty:        EASY | MEDIUM | HARD
+//   MealType:          BREAKFAST | LUNCH | DINNER | SNACK
+
+model User {
+  id                  String     @id @default(uuid())
+  name                String
+  email               String     @unique
+  password            String
+  diet                String     @default("NON_VEG") // NON_VEG | VEGETARIAN | VEGAN
+  dietaryPreference   String     @default("NONE")
+  dietaryRestrictions String     @default("[]")
+  // Fitness profile (collected at Step 2 of registration)
+  age                 Int
+  gender              String     // MALE | FEMALE | OTHER
+  height              Float      // cm
+  weight              Float      // kg
+  activityLevel       String     // SEDENTARY | LIGHTLY_ACTIVE | MODERATELY_ACTIVE | VERY_ACTIVE | EXTRA_ACTIVE
+  goal                String     // MAINTAIN | LOSE | GAIN
+  createdAt           DateTime   @default(now())
+  recipes             Recipe[]
+  favorites           Favorite[]
+  mealPlans           MealPlan[]
+}
+
+model Recipe {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  prepTime     Int
+  cookTime     Int
+  difficulty   String       // Difficulty enum: EASY | MEDIUM | HARD
+  servings     Int
+  category     String       // Breakfast, Lunch, Dinner, Dessert, Snack, Salad, Soup, Drink
+  instructions String
+  isVegetarian Boolean      @default(false)
+  authorId     String
+  author       User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  ingredients  Ingredient[]
+  nutrition    Nutrition?
+  favorites    Favorite[]
+  mealItems    MealItem[]
+  createdAt    DateTime     @default(now())
+}
+
+model Ingredient {
+  id       String @id @default(uuid())
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name     String
+  quantity Float
+  unit     String
+}
+
+model Nutrition {
+  id            String @id @default(uuid())
+  recipeId      String @unique
+  recipe        Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  calories      Int
+  protein       Int
+  carbohydrates Int
+  fat           Int
+  fiber         Int
+  sugar         Int
+}
+
+model Favorite {
+  id       String @id @default(uuid())
+  userId   String
+  recipeId String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+}
+
+model MealPlan {
+  id                 String     @id @default(uuid())
+  userId             String
+  date               String     // YYYY-MM-DD
+  totalCalories      Int        @default(0)
+  totalProtein       Int        @default(0)
+  totalCarbohydrates Int        @default(0)
+  totalFat           Int        @default(0)
+  totalFiber         Int        @default(0)
+  createdAt          DateTime   @default(now())
+  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items              MealItem[]
+
+  @@unique([userId, date])
+}
+
+model MealItem {
+  id         String   @id @default(uuid())
+  mealPlanId String
+  recipeId   String
+  mealType   String   // MealType enum: BREAKFAST | LUNCH | DINNER | SNACK
+  mealPlan   MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  recipe     Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
